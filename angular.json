@@ -49,7 +49,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json"
             },
             "development": {
               "optimization": false,
@@ -91,6 +92,100 @@
           }
         }
       }
+    },
+    "y": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/y",
+      "sourceRoot": "projects/y/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "serviceWorker": true,
+            "ngswConfigPath": "ngsw-config.json",
+            "browser": "projects/y/src/main.ts",
+            "tsConfig": "projects/y/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/y/public"
+              }
+            ],
+            "styles": [
+              "projects/y/src/styles.scss"
+            ],
+            "server": "projects/y/src/main.server.ts",
+            "outputMode": "server",
+            "ssr": {
+              "entry": "projects/y/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "y:build:production"
+            },
+            "development": {
+              "buildTarget": "y:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "tsConfig": "projects/y/tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/y/public"
+              }
+            ],
+            "styles": [
+              "projects/y/src/styles.scss"
+            ]
+          }
+        }
+      }
     }
+  },
+  "cli": {
+    "analytics": "c5e6456f-6d0b-49c5-80a2-26e5bb101882"
   }
 }

@@ -1,0 +1,68 @@
+<div>
+  <h1>Offline Data</h1>
+
+  <div style="margin-bottom:8px">
+    Status:
+    <strong [style.color]="isOnline ? 'green' : 'red'">
+      {{ isOnline ? 'Online' : 'Offline' }}
+    </strong>
+    <span style="margin-left:12px; color:gray">
+      IndexedDB: {{ isSupported ? 'available' : 'fallback' }}
+    </span>
+    <span style="margin-left:12px; color:orange">Pending: {{ pendingCount }}</span>
+  </div>
+
+  <div style="margin-bottom:8px">
+    <button type="button" (click)="loadData()" [disabled]="isLoading">Load Data</button>
+    <button type="button" (click)="sortData()" [disabled]="isLoading">Sort</button>
+    <button type="button" (click)="syncNow()" [disabled]="isLoading || pendingCount === 0 || !isOnline">Sync Now</button>
+    <button type="button" (click)="clearLocalDatabase()" [disabled]="isLoading">Clear IndexedDB</button>
+  </div>
+
+  <div style="margin-bottom:12px; display:flex; gap:8px; align-items:center">
+    <input [(ngModel)]="newItemName" placeholder="New item name" />
+    <button type="button" (click)="addRecord()" [disabled]="isLoading || !newItemName">Add</button>
+    <button type="button" (click)="initBackend()" [disabled]="isLoading">Init Server DB</button>
+  </div>
+
+  <div style="margin-bottom:12px; display:flex; gap:8px; align-items:center">
+    <input #searchInput type="text" placeholder="Search by name" (keyup.enter)="searchData(searchInput.value)" />
+    <button type="button" (click)="searchData(searchInput.value)" [disabled]="isLoading">Search</button>
+    <button type="button" (click)="loadData()" [disabled]="isLoading">Reset</button>
+  </div>
+
+  <div *ngIf="isLoading" style="margin-bottom:8px;color:gray">Loading…</div>
+
+  <table style="width:100%; border-collapse:collapse">
+    <thead>
+      <tr>
+        <th style="text-align:left; border-bottom:1px solid #ddd">Name</th>
+        <th style="text-align:left; border-bottom:1px solid #ddd">Timestamp</th>
+        <th style="text-align:left; border-bottom:1px solid #ddd">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of data">
+        <td style="padding:6px 4px">
+          <div *ngIf="editingId !== item.id; else editTpl">{{ item.name }}</div>
+          <ng-template #editTpl>
+            <input [(ngModel)]="editName" />
+          </ng-template>
+        </td>
+        <td style="padding:6px 4px">{{ item.timestamp ? (item.timestamp | date:'short') : '-' }}</td>
+        <td style="padding:6px 4px">
+          <div *ngIf="editingId !== item.id">
+            <button type="button" (click)="startEdit(item)" [disabled]="isLoading">Edit</button>
+            <button type="button" (click)="deleteData(item.id!)" [disabled]="isLoading">Delete</button>
+          </div>
+          <div *ngIf="editingId === item.id">
+            <button type="button" (click)="saveEdit()" [disabled]="isLoading">Save</button>
+            <button type="button" (click)="cancelEdit()" [disabled]="isLoading">Cancel</button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p *ngIf="!isLoading && data.length === 0">No data available</p>
+</div>
